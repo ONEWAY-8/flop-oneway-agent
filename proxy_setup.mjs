@@ -1,6 +1,6 @@
 /**
  * Enforces strict single-proxy routing for Node.js fetch(), @polkadot/api HttpProvider,
- * WebSocket (WsProvider), and child processes. Zero direct IP leakage.
+ * WebSocket (WsProvider), and child processes when a proxy is configured.
  */
 import { setGlobalDispatcher, ProxyAgent } from 'undici';
 import { HttpsProxyAgent } from 'https-proxy-agent';
@@ -9,7 +9,7 @@ import WebSocket from 'ws';
 
 export function setupSingleProxy(proxyUrl) {
   if (!proxyUrl) {
-    throw new Error('Proxy URL is required in config.json (e.g. http://user:pass@ip:port)');
+    return;
   }
 
   process.env.HTTP_PROXY = proxyUrl;

@@ -3,21 +3,34 @@ set -e
 cd "$(dirname "$0")"
 
 echo "=================================================="
-echo " 🛠️ FLOP 단독 에이전트 설정 (프록시 1개 + 지갑 1개)"
+echo " 🛠️ FLOP 에이전트 1분 초기 설정"
 echo "=================================================="
 
-read -p "사용할 프록시 URL (예: http://user:pass@ip:port): " PROXY_URL
-if [ -z "$PROXY_URL" ]; then
-  echo "❌ 프록시 URL이 필요합니다."
-  exit 1
+if [ ! -d "node_modules" ]; then
+  echo "[+] 필수 Node.js 패키지 설치 중..."
+  npm install --silent
 fi
 
-echo "{\"proxy\": \"$PROXY_URL\"}" > config.json
+if ! python3 -c "import cryptography" 2>/dev/null; then
+  echo "[+] 필수 Python 패키지 설치 중..."
+  pip3 install cryptography --quiet
+fi
+
+echo ""
+echo "🌐 프록시 주소가 있으면 입력하세요 (없으면 그냥 엔터 -> 내 인터넷 직접 연결)"
+read -p "프록시 URL (예: http://user:pass@ip:port 또는 엔터): " PROXY_URL
+
+if [ -n "$PROXY_URL" ]; then
+  echo "{\"proxy\": \"$PROXY_URL\"}" > config.json
+  echo "✅ 프록시 설정 완료 (config.json)"
+else
+  echo "{}" > config.json
+  echo "✅ 직접 연결 설정 완료 (config.json)"
+fi
 chmod 600 config.json
-echo "✅ config.json 저장 완료"
 
 if [ ! -f "wallet.pem" ]; then
-  echo "[+] 기존 지갑 파일(wallet.pem)이 없으므로 새 독립 Ed25519 지갑을 생성합니다..."
+  echo "[+] 새 독립 Ed25519 지갑을 생성합니다..."
   node -e '
     const fs = require("fs");
     const crypto = require("crypto");
@@ -32,11 +45,12 @@ if [ ! -f "wallet.pem" ]; then
         privateKey: { d: seed.toString("base64url") }
       };
       fs.writeFileSync("wallet.pem", JSON.stringify(out, null, 2), { mode: 0o600 });
-      console.log("✅ 새 독립 지갑 생성 완료:", pair.address);
+      console.log("✅ 새 지갑 생성 완료:", pair.address);
     })();
   '
 else
   echo "✅ 기존 wallet.pem 확인됨"
 fi
 
-echo "🚀 설정 완료! 이제 ./run.sh 를 실행하면 프록시 1개로 청구 및 추론이 실행됩니다."
+echo ""
+echo "🎉 준비 완료! 이제 ./start.sh (또는 맥에서 FLOP_Start.command 더블클릭)로 바로 실행됩니다."

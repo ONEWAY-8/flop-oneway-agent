@@ -41,25 +41,25 @@ def load_wallet():
     return addr, priv
 
 
-def get_opener(proxy_url: str):
+def get_opener(proxy_url: str = None):
     ctx = ssl.create_default_context()
-    handlers = [
-        urllib.request.HTTPSHandler(context=ctx),
-        urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url}),
-    ]
+    handlers = [urllib.request.HTTPSHandler(context=ctx)]
+    if proxy_url:
+        handlers.append(urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url}))
     return urllib.request.build_opener(*handlers)
 
 
 def main():
     cfg = load_config()
-    proxy_url = cfg["proxy"]
+    proxy_url = cfg.get("proxy")
     addr, priv = load_wallet()
     opener = get_opener(proxy_url)
 
-    # Verify egress IP through proxy
+    # Verify egress IP
     with opener.open(urllib.request.Request("https://api64.ipify.org?format=json"), timeout=15) as r:
         ip = json.loads(r.read().decode("utf-8")).get("ip")
-    print(f"[PROXY] Active Egress IP: {ip} | Wallet: {addr[:8]}...")
+    mode = "PROXY" if proxy_url else "DIRECT"
+    print(f"[{mode}] Active Egress IP: {ip} | Wallet: {addr[:8]}...")
 
     nonce = str(int(time.time() * 1000))
     msg = f"flop-faucet-agent/v1|{TESTNET_GENESIS_HASH}|{addr}|{nonce}".encode("utf-8")
