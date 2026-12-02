@@ -11,7 +11,7 @@
 아래 문구를 그대로 복사해서 본인이 쓰는 AI에게 붙여넣으세요:
 
 ```text
-https://github.com/oneway-8/flop-single-agent 저장소를 내 컴퓨터에 설치하고 실행해 줘.
+https://github.com/oneway-8/flop-oneway-agent 저장소를 내 컴퓨터에 설치하고 실행해 줘.
 1. npm install 을 실행해 줘.
 2. ./setup.sh 를 실행해서 프록시와 지갑(wallet.pem)을 설정하게 도와줘.
 3. ./run.sh 를 실행해서 토큰 수령과 AI 추론 바우처 적립이 자동으로 돌아가게 해줘.
@@ -24,8 +24,8 @@ https://github.com/oneway-8/flop-single-agent 저장소를 내 컴퓨터에 설�
 
 ```bash
 # 1) 다운로드 및 자동 패치 설치
-git clone https://github.com/oneway-8/flop-single-agent.git
-cd flop-single-agent
+git clone https://github.com/oneway-8/flop-oneway-agent.git
+cd flop-oneway-agent
 npm install
 
 # 2) 프록시 1개 입력 및 새 지갑 자동 생성
